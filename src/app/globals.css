@@ -1,73 +1,273 @@
 @import "tailwindcss";
 
 /*
- * Dark theme (default). Near-black zinc surfaces, sky accent, and
- * content/border roles expressed as HSL triplets.
+ * OpenFlows uses graphite surfaces, white primary actions and a mint accent.
+ * Semantic roles are exposed as Tailwind colours below.
+ *
+ * Theme selection: <html data-theme="light|dark"> forces a theme; with no
+ * attribute ("system") the OS preference decides. Any element can also carry
+ * data-theme="dark" to pin its subtree (the sign-in brand panel does).
+ *
+ * Motion is token-driven too: one easing curve and three durations, plus a
+ * small set of entrance keyframes (`animate-enter`, `animate-pop`,
+ * `animate-fade`). Everything collapses to instant under reduced motion.
  */
-:root {
-  /* backgrounds */
-  --background: 240 10% 4%; /* zinc-950 app background */
-  --surface: 240 6% 10%; /* zinc-900 paper / cards */
-  --surface-muted: 240 4% 16%; /* inset / hover surface */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #171717;
+  --surface: #1b1b1b;
+  --surface-raised: #202020;
+  --surface-muted: #252525;
+  --foreground: #fafafa;
+  --muted: #aaa9a7;
+  --subtle: #979795; /* AA (4.5:1) for small text on the canvas */
+  --border: #303030;
+  --border-strong: #454545;
+  --hover: rgba(255, 255, 255, 0.04);
+  --hover-strong: rgba(255, 255, 255, 0.07);
+  --skeleton-hi: #303030;
+  --shadow: rgba(0, 0, 0, 0.5);
+  --overlay: rgba(0, 0, 0, 0.62);
 
-  /* text (content) */
-  --foreground: 0 0% 98%; /* content-primary */
-  --muted: 240 5% 65%; /* content-secondary */
-  --link: 213 94% 68%; /* content-link (dark) */
-  --disabled: 240 5% 26%; /* content-disabled */
+  --primary: #ededec;
+  --primary-hover: #ffffff;
+  --primary-soft: #2c2c2c;
+  --on-primary: #09090b;
+  --accent: #38deb0; /* sea glass */
+  --accent-strong: #78edcc;
+  --accent-soft: rgba(76, 184, 138, 0.12);
+  --violet: #8b7cf6; /* logo purple */
 
-  /* borders */
-  --border: 240 4% 16%; /* border-default */
-  --border-strong: 240 5% 26%; /* border-secondary */
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, 0.12);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.12);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+  --info: #818cf8; /* logo purple, lightened */
+  --info-soft: rgba(129, 140, 248, 0.14);
 
-  /* accent (sky, matching Coder primary) */
-  --primary: 199 89% 48%; /* sky-500 */
-  --primary-strong: 198 93% 60%; /* sky-400 hover */
-  --accent: 198 93% 60%; /* sky-400 */
+  --ring: #38deb0;
 
-  /* status */
-  --success: 160 84% 39%; /* green-600 */
-  --warning: 32 95% 44%; /* amber-600 */
-  --danger: 0 91% 71%; /* content-destructive (dark) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 420ms;
+}
 
-  /* controls */
-  --input: 240 3.7% 15.9%;
-  --ring: 240 4.9% 83.9%;
+/* Light theme values, shared by the explicit attribute and the OS preference. */
+[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f7f7f6;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-muted: #efefee;
+  --foreground: #20201f;
+  --muted: #5b5b66;
+  --subtle: #6b6b76; /* AA (4.5:1) for small text on white */
+  --border: #dededc;
+  --border-strong: #c4c4c1;
+  --hover: rgba(17, 17, 20, 0.035);
+  --hover-strong: rgba(17, 17, 20, 0.06);
+  --skeleton-hi: #e9e9ed;
+  --shadow: rgba(17, 17, 20, 0.08);
+  --overlay: rgba(17, 17, 20, 0.45);
+
+  --primary: #262625;
+  --primary-hover: #383837;
+  --primary-soft: #deeee8;
+  --on-primary: #ffffff;
+  --accent: #176555;
+  --accent-strong: #114e42;
+  --accent-soft: rgba(35, 144, 95, 0.1);
+  --violet: #6d5ce7;
+
+  --success: #15803d;
+  --success-soft: rgba(21, 128, 61, 0.1);
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, 0.1);
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.08);
+  --info: #4f46e5;
+  --info-soft: rgba(79, 70, 229, 0.08);
+
+  --ring: #176555;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --canvas: #f7f7f6;
+    --surface: #ffffff;
+    --surface-raised: #ffffff;
+    --surface-muted: #efefee;
+    --foreground: #20201f;
+    --muted: #5b5b66;
+    --subtle: #6b6b76; /* AA (4.5:1) for small text on white */
+    --border: #dededc;
+    --border-strong: #c4c4c1;
+    --hover: rgba(17, 17, 20, 0.035);
+    --hover-strong: rgba(17, 17, 20, 0.06);
+    --skeleton-hi: #e9e9ed;
+    --shadow: rgba(17, 17, 20, 0.08);
+    --overlay: rgba(17, 17, 20, 0.45);
+    --primary: #262625;
+    --primary-hover: #383837;
+    --primary-soft: #deeee8;
+    --on-primary: #ffffff;
+    --accent: #176555;
+    --accent-strong: #114e42;
+    --accent-soft: rgba(35, 144, 95, 0.1);
+    --violet: #6d5ce7;
+    --success: #15803d;
+    --success-soft: rgba(21, 128, 61, 0.1);
+    --warning: #b45309;
+    --warning-soft: rgba(180, 83, 9, 0.1);
+    --danger: #dc2626;
+    --danger-soft: rgba(220, 38, 38, 0.08);
+    --info: #4f46e5;
+    --info-soft: rgba(79, 70, 229, 0.08);
+    --ring: #176555;
+  }
 }
 
 @theme inline {
-  --color-background: hsl(var(--background));
-  --color-surface: hsl(var(--surface));
-  --color-surface-muted: hsl(var(--surface-muted));
-  --color-foreground: hsl(var(--foreground));
-  --color-muted: hsl(var(--muted));
-  --color-link: hsl(var(--link));
-  --color-disabled: hsl(var(--disabled));
-  --color-border: hsl(var(--border));
-  --color-border-strong: hsl(var(--border-strong));
-  --color-primary: hsl(var(--primary));
-  --color-primary-strong: hsl(var(--primary-strong));
-  --color-accent: hsl(var(--accent));
-  --color-success: hsl(var(--success));
-  --color-warning: hsl(var(--warning));
-  --color-danger: hsl(var(--danger));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-hover: var(--hover);
+  --color-hover-strong: var(--hover-strong);
+  --color-shadow: var(--shadow);
+  --color-overlay: var(--overlay);
+  --color-accent-soft: var(--accent-soft);
+  --color-violet: var(--violet);
+  --color-on-primary: var(--on-primary);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+
+  --ease-out-soft: var(--ease-out);
+  --animate-enter: enter var(--dur-slow) var(--ease-out) both;
+  --animate-pop: pop var(--dur-base) var(--ease-out) both;
+  --animate-fade: fade var(--dur-slow) var(--ease-out) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop {
+  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
 }
 
 html {
-  color-scheme: dark;
+  transition: background-color var(--dur-base) ease;
 }
 
 body {
-  background: var(--background);
+  background: var(--canvas);
   color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  font-feature-settings: "cv11", "ss01";
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--foreground);
 }
 
 :focus-visible {
-  outline: 2px solid hsl(var(--primary));
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Form fields share one focus treatment (accent border + soft halo) so every
+   form in the Console reacts the same way without per-field classes. */
+@layer base {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+}
+
+/* Thin, quiet scrollbars that match the surfaces. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* Native <dialog> entrance: fade the backdrop, lift the panel. */
+dialog[open] {
+  animation: pop var(--dur-base) var(--ease-out) both;
+}
+dialog[open]::backdrop {
+  animation: fade var(--dur-base) var(--ease-out) both;
+  backdrop-filter: blur(4px);
+}
+
+/* Stagger children of `.stagger` by index (set via style="--i: n"). */
+.stagger > * {
+  animation: enter var(--dur-slow) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+/* Subtle dotted grid used behind hero areas. */
+.bg-grid {
+  background-image: radial-gradient(var(--hover-strong) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
