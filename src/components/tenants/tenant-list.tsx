@@ -16,12 +16,12 @@ import { useRepositoryNames, useTenantActivity, useTenants } from "@/lib/client/
 import { canOperate, runtimeNeedsAttention, tenantStateLabel } from "@/lib/manager/contract";
 import { useT } from "@/lib/preferences/client";
 
+import { useConsole } from "../shell/console-context";
+import { LinkButton } from "../ui/button";
+import { IconArrowRight, IconBoxes, IconPlus } from "../ui/icons";
+import { Card, EmptyState, ErrorNotice, SearchInput, Skeleton } from "../ui/primitives";
 import { RuntimeHealthBadge } from "./runtime-health";
-import { useConsole } from "./shell/console-context";
 import { StateBadge, useStateName } from "./tenant-status";
-import { LinkButton } from "./ui/button";
-import { IconArrowRight, IconBoxes, IconPlus } from "./ui/icons";
-import { Card, EmptyState, ErrorNotice, SearchInput, Skeleton } from "./ui/primitives";
 
 const FILTERS = ["all", "running", "provisioning", "stopped", "failed"] as const;
 type Filter = (typeof FILTERS)[number];

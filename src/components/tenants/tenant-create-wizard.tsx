@@ -17,10 +17,10 @@ import { useConnections, useRepositories, useTenants } from "@/lib/client/querie
 import { canOperate, slugify, validateRepositoryUrl } from "@/lib/manager/contract";
 import { useT } from "@/lib/preferences/client";
 
-import { useConsole } from "./shell/console-context";
-import { Button, LinkButton } from "./ui/button";
-import { IconCheck, IconGithub, IconSparkles } from "./ui/icons";
-import { Card, CardHeader, EmptyState, ErrorNotice, inputClass, Skeleton } from "./ui/primitives";
+import { useConsole } from "../shell/console-context";
+import { Button, LinkButton } from "../ui/button";
+import { IconCheck, IconGithub, IconSparkles } from "../ui/icons";
+import { Card, CardHeader, EmptyState, ErrorNotice, inputClass, Skeleton } from "../ui/primitives";
 
 export function TenantCreateWizard() {
   const { org, orgId, role } = useConsole();

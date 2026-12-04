@@ -1,7 +1,7 @@
 // Tenant creation wizard page.
 import type { Metadata } from "next";
 
-import { TenantCreateWizard } from "@/components/tenant-create-wizard";
+import { TenantCreateWizard } from "@/components/tenants/tenant-create-wizard";
 import { PageHeader } from "@/components/ui/primitives";
 import { getMessages } from "@/lib/i18n/server";
 
