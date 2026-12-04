@@ -12,3 +12,8 @@
 
 src/lib/i18n/en.ts
 src/lib/i18n/fr.ts
+
+# Console migration files that existed in the pre-console main branch.
+src/app/globals.css
+src/app/layout.tsx
+src/app/page.tsx
