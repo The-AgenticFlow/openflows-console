@@ -660,6 +660,7 @@ export const en = {
     preferencesBody: "Stored in this browser.",
     themeHint: "System follows your device setting.",
     languageHint: "Applies to the whole Console.",
+    openCoder: "Open Coder console",
     coder: "Coder account",
     coderBody: "Your account on the Coder deployment that runs your workspaces.",
     linked: "Linked",

@@ -1,12 +1,7 @@
-// TenantDetail: one tenant's full picture. A header with name, state and the
-// lifecycle actions; summary tiles (current state, target state, fleet size,
-// workspaces); the latest operation (progress or failure recovery, from
-// Manager's tenant status endpoint so it survives reloads); the runtime
-// workspaces by state; identifiers to share with support; and a plain
-// explanation of each lifecycle action. Runtime health (is the agent runtime
-// actually checking in?) has its own section with a Restart for silent
-// runtimes, and a badge next to the state. A tenant that no longer exists (e.g.
-// just deleted) shows a friendly terminal state, not an error.
+// TenantDetail puts agent work and the latest operation first. Runtime diagnostics
+// sit alongside that work, with support identifiers and lifecycle help in disclosures.
+// Operation progress comes from Manager so it survives reloads. A missing tenant
+// shows a terminal state after deletion.
 "use client";
 
 import { useState } from "react";
@@ -18,13 +13,13 @@ import { useT } from "@/lib/preferences/client";
 
 import { AgentActivityCard } from "./agent-activity";
 import { OperationProgress } from "./operation-progress";
-import { RuntimeHealthBadge, RuntimeHealthCard } from "./runtime-health";
+import { RuntimeHealthCard } from "./runtime-health";
 import { useConsole } from "./shell/console-context";
 import { TenantActions } from "./tenant-actions";
 import { StateBadge, useStateName } from "./tenant-status";
 import { LinkButton } from "./ui/button";
-import { IconActivity, IconBoxes, IconCircleDot, IconGithub, IconInfo, IconPlay, IconTerminal } from "./ui/icons";
-import { Card, CardHeader, EmptyState, ErrorNotice, Field, Skeleton, StatCard } from "./ui/primitives";
+import { IconActivity, IconGithub, IconTerminal } from "./ui/icons";
+import { Card, CardHeader, EmptyState, ErrorNotice, Field, Skeleton } from "./ui/primitives";
 
 const ACTIONS: TenantAction[] = ["start", "stop", "clean", "delete"];
 
@@ -62,16 +57,13 @@ export function TenantDetail({ tenantId }: Readonly<{ tenantId: string }>) {
 
   return (
     <div className="space-y-6">
-      <section className="relative animate-enter overflow-hidden rounded-xl border border-border bg-surface p-6 shadow-sm shadow-shadow">
-        <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-accent/10 blur-3xl" />
+      <section className="border-b border-border pb-4">
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-4">
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface-muted text-accent"><IconBoxes size={22} /></span>
             <div>
               <div className="flex flex-wrap items-center gap-3">
                 <h1 className="text-2xl font-semibold tracking-tight">{tn.slug}</h1>
                 <StateBadge tenant={tn} />
-                {tn.observed_state === "running" ? <RuntimeHealthBadge runtime={status.data?.runtime} /> : null}
               </div>
               <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted">
                 {repoName ? (
@@ -79,25 +71,20 @@ export function TenantDetail({ tenantId }: Readonly<{ tenantId: string }>) {
                     <IconGithub size={14} /> {repoName}
                   </a>
                 ) : null}
-                <span>{org.display_name}</span>
-                <span className="font-mono text-xs">{tn.id.slice(0, 8)}</span>
               </p>
             </div>
           </div>
           <TenantActions tenant={tn} busy={!!status.data?.latest_operation && isOperationActive(status.data.latest_operation.state)} onStarted={(id) => setStarted(id)} />
         </div>
+        <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          {[[t.tenant.desired, stateName(tn.desired_state)], [t.tenant.fleetSize, tn.fleet_size], [t.tenant.workspaces, status.data ? totalWorkspaces : "—"]].map(([label, value]) => (
+            <div key={label} className="flex gap-2"><dt className="text-muted">{label}</dt><dd className="font-medium">{value}</dd></div>
+          ))}
+        </dl>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label={t.tenant.observed} value={<span className="text-lg">{stateName(tn.observed_state)}</span>} icon={<IconCircleDot size={15} />} tone={tn.observed_state === "running" ? "success" : tn.observed_state === "failed" ? "danger" : "info"} />
-        <StatCard label={t.tenant.desired} value={<span className="text-lg">{stateName(tn.desired_state)}</span>} icon={<IconPlay size={14} />} />
-        <StatCard label={t.tenant.fleetSize} value={tn.fleet_size} icon={<IconBoxes size={15} />} />
-        <StatCard label={t.tenant.workspaces} value={status.isPending ? <Skeleton className="h-7 w-10" /> : totalWorkspaces} icon={<IconTerminal size={15} />} />
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <div className="min-w-0 space-y-6">
-          {tn.observed_state === "running" ? <RuntimeHealthCard tenantId={tn.id} runtime={status.data?.runtime} /> : null}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-6 empty:hidden">
           {tn.observed_state === "running" ? <AgentActivityCard tenantId={tn.id} repoName={repoName} /> : null}
           {operationId ? (
             <Card>
@@ -106,6 +93,10 @@ export function TenantDetail({ tenantId }: Readonly<{ tenantId: string }>) {
             </Card>
           ) : null}
 
+        </div>
+
+        <div className="min-w-0 space-y-4">
+          {tn.observed_state === "running" ? <RuntimeHealthCard tenantId={tn.id} runtime={status.data?.runtime} /> : null}
           <Card>
             <CardHeader title={t.tenant.runtime} description={t.tenant.runtimeBody} icon={<IconTerminal size={15} />} />
             {workspaces.length === 0 ? (
@@ -121,21 +112,18 @@ export function TenantDetail({ tenantId }: Readonly<{ tenantId: string }>) {
               </ul>
             )}
           </Card>
-        </div>
-
-        <div className="space-y-6">
-          <Card>
-            <CardHeader title={t.tenant.details} description={t.tenant.detailsBody} icon={<IconInfo size={15} />} />
+          <details className="rounded-md border border-border bg-surface">
+            <summary className="cursor-pointer px-5 py-3 text-sm font-medium">{t.tenant.details}</summary>
             <dl className="divide-y divide-border px-5 py-4">
               <Field label={t.tenant.tenantId} copy={tn.id} mono>{tn.id.slice(0, 13)}…</Field>
               {repoName ? <Field label={t.tenant.repository} mono>{repoName}</Field> : null}
               <Field label={t.tenant.repositoryId} copy={String(tn.github_repository_id)} mono>{String(tn.github_repository_id)}</Field>
               <Field label={t.tenant.organisation}>{org.display_name}</Field>
             </dl>
-          </Card>
+          </details>
 
-          <Card>
-            <CardHeader title={t.tenant.lifecycle} description={t.tenant.lifecycleBody} />
+          <details className="rounded-md border border-border bg-surface">
+            <summary className="cursor-pointer px-5 py-3 text-sm font-medium">{t.tenant.lifecycle}</summary>
             <dl className="divide-y divide-border">
               {ACTIONS.map((a) => (
                 <div key={a} className="px-5 py-3">
@@ -144,7 +132,7 @@ export function TenantDetail({ tenantId }: Readonly<{ tenantId: string }>) {
                 </div>
               ))}
             </dl>
-          </Card>
+          </details>
         </div>
       </div>
     </div>
