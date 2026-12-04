@@ -1,12 +1,8 @@
 @import "tailwindcss";
 
 /*
- * Design tokens, in a dark theme (default, Coder's zinc palette: flat
- * near-black canvas and panels separated by hairline borders, white primary
- * actions) and a light theme (paper-white canvas, soft grey panels, ink-black
- * primary actions). The logo's green/purple stay as accent and status colours
- * in both. Semantic roles are exposed as Tailwind colours below (bg-surface,
- * text-muted, border-border, bg-hover…) so components never hard-code a colour.
+ * OpenFlows uses graphite surfaces, white primary actions and a mint accent.
+ * Semantic roles are exposed as Tailwind colours below.
  *
  * Theme selection: <html data-theme="light|dark"> forces a theme; with no
  * attribute ("system") the OS preference decides. Any element can also carry
@@ -19,29 +15,27 @@
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  /* Coder's dark palette (Tailwind zinc): a flat near-black page where cards
-     share the page colour and are separated by hairline borders. */
-  --canvas: #09090b;
-  --surface: #09090b;
-  --surface-raised: #111113;
-  --surface-muted: #18181b;
+  --canvas: #171717;
+  --surface: #1b1b1b;
+  --surface-raised: #202020;
+  --surface-muted: #252525;
   --foreground: #fafafa;
-  --muted: #a1a1aa;
-  --subtle: #8b8b94; /* AA (4.5:1) for small text on the canvas */
-  --border: #27272a;
-  --border-strong: #3f3f46;
+  --muted: #aaa9a7;
+  --subtle: #979795; /* AA (4.5:1) for small text on the canvas */
+  --border: #303030;
+  --border-strong: #454545;
   --hover: rgba(255, 255, 255, 0.04);
   --hover-strong: rgba(255, 255, 255, 0.07);
-  --skeleton-hi: #27272a;
+  --skeleton-hi: #303030;
   --shadow: rgba(0, 0, 0, 0.5);
   --overlay: rgba(0, 0, 0, 0.62);
 
-  --primary: #fafafa;
-  --primary-hover: #e4e4e7;
-  --primary-soft: #1f1f23;
+  --primary: #ededec;
+  --primary-hover: #ffffff;
+  --primary-soft: #2c2c2c;
   --on-primary: #09090b;
-  --accent: #4cb88a; /* logo green */
-  --accent-strong: #5fd3a1;
+  --accent: #38deb0; /* sea glass */
+  --accent-strong: #78edcc;
   --accent-soft: rgba(76, 184, 138, 0.12);
   --violet: #8b7cf6; /* logo purple */
 
@@ -54,7 +48,7 @@
   --info: #818cf8; /* logo purple, lightened */
   --info-soft: rgba(129, 140, 248, 0.14);
 
-  --ring: #4cb88a;
+  --ring: #38deb0;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 120ms;
@@ -65,27 +59,27 @@
 /* Light theme values, shared by the explicit attribute and the OS preference. */
 [data-theme="light"] {
   color-scheme: light;
-  --canvas: #f7f7f8;
+  --canvas: #f7f7f6;
   --surface: #ffffff;
   --surface-raised: #ffffff;
-  --surface-muted: #f1f1f3;
-  --foreground: #111114;
+  --surface-muted: #efefee;
+  --foreground: #20201f;
   --muted: #5b5b66;
   --subtle: #6b6b76; /* AA (4.5:1) for small text on white */
-  --border: #e6e6ea;
-  --border-strong: #d4d4da;
+  --border: #dededc;
+  --border-strong: #c4c4c1;
   --hover: rgba(17, 17, 20, 0.035);
   --hover-strong: rgba(17, 17, 20, 0.06);
   --skeleton-hi: #e9e9ed;
   --shadow: rgba(17, 17, 20, 0.08);
   --overlay: rgba(17, 17, 20, 0.45);
 
-  --primary: #111114;
-  --primary-hover: #2a2a31;
-  --primary-soft: #ededf0;
+  --primary: #262625;
+  --primary-hover: #383837;
+  --primary-soft: #deeee8;
   --on-primary: #ffffff;
-  --accent: #23905f;
-  --accent-strong: #1c7a50;
+  --accent: #176555;
+  --accent-strong: #114e42;
   --accent-soft: rgba(35, 144, 95, 0.1);
   --violet: #6d5ce7;
 
@@ -98,32 +92,32 @@
   --info: #4f46e5;
   --info-soft: rgba(79, 70, 229, 0.08);
 
-  --ring: #23905f;
+  --ring: #176555;
 }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
     color-scheme: light;
-    --canvas: #f7f7f8;
+    --canvas: #f7f7f6;
     --surface: #ffffff;
     --surface-raised: #ffffff;
-    --surface-muted: #f1f1f3;
-    --foreground: #111114;
+    --surface-muted: #efefee;
+    --foreground: #20201f;
     --muted: #5b5b66;
     --subtle: #6b6b76; /* AA (4.5:1) for small text on white */
-    --border: #e6e6ea;
-    --border-strong: #d4d4da;
+    --border: #dededc;
+    --border-strong: #c4c4c1;
     --hover: rgba(17, 17, 20, 0.035);
     --hover-strong: rgba(17, 17, 20, 0.06);
     --skeleton-hi: #e9e9ed;
     --shadow: rgba(17, 17, 20, 0.08);
     --overlay: rgba(17, 17, 20, 0.45);
-    --primary: #111114;
-    --primary-hover: #2a2a31;
-    --primary-soft: #ededf0;
+    --primary: #262625;
+    --primary-hover: #383837;
+    --primary-soft: #deeee8;
     --on-primary: #ffffff;
-    --accent: #23905f;
-    --accent-strong: #1c7a50;
+    --accent: #176555;
+    --accent-strong: #114e42;
     --accent-soft: rgba(35, 144, 95, 0.1);
     --violet: #6d5ce7;
     --success: #15803d;
@@ -134,7 +128,7 @@
     --danger-soft: rgba(220, 38, 38, 0.08);
     --info: #4f46e5;
     --info-soft: rgba(79, 70, 229, 0.08);
-    --ring: #23905f;
+    --ring: #176555;
   }
 }
 
@@ -236,7 +230,7 @@ body {
   textarea:focus-visible {
     outline: none;
     border-color: var(--accent);
-    box-shadow: 0 0 0 4px rgba(76, 184, 138, 0.15);
+    box-shadow: 0 0 0 4px var(--accent-soft);
   }
 }
 

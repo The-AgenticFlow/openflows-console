@@ -661,6 +661,7 @@ export const fr: Messages = {
     preferencesBody: "Enregistrées dans ce navigateur.",
     themeHint: "« Système » suit le réglage de votre appareil.",
     languageHint: "S’applique à toute la Console.",
+    openCoder: "Ouvrir la console Coder",
     coder: "Compte Coder",
     coderBody: "Votre compte sur le déploiement Coder qui exécute vos espaces de travail.",
     linked: "Lié",

@@ -1,4 +1,4 @@
-// OrgSwitcher: menu-button listing the organisations the user belongs to, plus
+// OrgSwitcher: sidebar footer menu listing the organisations the user belongs to, plus
 // "Create organisation". Keyboard: Enter/Space/ArrowDown opens, Arrow keys
 // move, Escape closes and returns focus to the trigger. Labels follow the
 // active language; role names use the translated role labels.
@@ -12,13 +12,12 @@ import { useT } from "@/lib/preferences/client";
 import { IconCheck, IconChevronsUpDown, IconPlus } from "../ui/icons";
 import { useConsole } from "./console-context";
 
-export function OrgSwitcher() {
+export function OrgSwitcher({ collapsed }: Readonly<{ collapsed: boolean }>) {
   const { orgs, org } = useConsole();
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     if (!open) return;
     menu.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
@@ -32,7 +31,7 @@ export function OrgSwitcher() {
   function onMenuKey(e: React.KeyboardEvent) {
     const items = [...(menu.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? [])];
     const i = items.indexOf(document.activeElement as HTMLElement);
-    if (e.key === "Escape") { setOpen(false); trigger.current?.focus(); }
+    if (e.key === "Escape") { e.stopPropagation(); setOpen(false); trigger.current?.focus(); }
     if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length]?.focus(); }
     if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length]?.focus(); }
   }
@@ -44,18 +43,19 @@ export function OrgSwitcher() {
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-label={`${t.orgSwitcher.switch} · ${org.display_name}`}
+        title={collapsed ? org.display_name : undefined}
         onClick={() => setOpen((o) => !o)}
         onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); } }}
-        className="flex w-full items-center gap-2.5 rounded-lg border border-border bg-surface-raised px-2 py-1.5 text-left transition-colors hover:border-border-strong hover:bg-surface-muted"
+        className="flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left transition-colors hover:border-border-strong hover:bg-surface-muted"
       >
-        <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-accent to-[#2f8f68] text-xs font-semibold text-on-primary shadow-inner">
+        <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-surface-muted text-xs font-semibold text-foreground">
           {org.display_name.slice(0, 1).toUpperCase()}
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium">{org.display_name}</span>
-          <span className="block text-xs text-muted">{t.orgSwitcher.organisation}</span>
-        </span>
+        {collapsed ? null : (<>
+        <span className="min-w-0 flex-1 truncate text-sm font-medium">{org.display_name}</span>
         <IconChevronsUpDown size={14} className="text-subtle" />
+        </>)}
       </button>
       {open ? (
         <div
@@ -63,7 +63,7 @@ export function OrgSwitcher() {
           role="menu"
           aria-label={t.orgSwitcher.switch}
           onKeyDown={onMenuKey}
-          className="absolute left-0 right-0 top-full z-30 mt-1.5 origin-top animate-pop rounded-xl border border-border-strong bg-surface-raised p-1 shadow-2xl shadow-shadow"
+          className="absolute bottom-full left-0 z-30 mb-1.5 max-h-[65dvh] w-60 max-w-[80vw] overflow-y-auto origin-bottom animate-pop rounded-xl border border-border-strong bg-surface-raised p-1 shadow-2xl shadow-shadow"
         >
           {orgs.map((m) => (
             <Link

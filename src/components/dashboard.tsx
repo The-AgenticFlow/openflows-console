@@ -1,7 +1,7 @@
-// Dashboard: the organisation overview. A greeting header; the setup
+// Dashboard: the organisation overview. A workspace header; the setup
 // checklist (until setup is complete); stat tiles for fleet health and the
-// GitHub connection; the tenants list and a recent-activity feed; and quick
-// links to the most common next actions. Manager has no operations-list
+// GitHub connection; the tenants list and a recent-activity feed; and a link
+// to the personal Coder account. Manager has no operations-list
 // endpoint, so activity is derived from each tenant's latest operation (via the
 // tenant status endpoint) rather than faked. Text follows the active language.
 "use client";
@@ -10,18 +10,18 @@ import Link from "next/link";
 
 import type { ConsoleError } from "@/lib/client/api";
 import { useConnections, useRepositoryNames, useTenantActivity, useTenants } from "@/lib/client/queries";
-import { canAdminister, canOperate, isOperationActive, runtimeNeedsAttention, tenantStateLabel } from "@/lib/manager/contract";
+import { canOperate, isOperationActive, runtimeNeedsAttention, tenantStateLabel } from "@/lib/manager/contract";
 import { useT } from "@/lib/preferences/client";
 
 import { OnboardingChecklist } from "./onboarding-checklist";
 import { useConsole } from "./shell/console-context";
 import { StateBadge } from "./tenant-status";
 import { LinkButton } from "./ui/button";
-import { IconActivity, IconAlert, IconArrowRight, IconBook, IconBoxes, IconGithub, IconPlay, IconPlus, IconShield, IconUsers } from "./ui/icons";
-import { Badge, Card, CardHeader, EmptyState, ErrorNotice, PageHeader, Skeleton, StatCard } from "./ui/primitives";
+import { IconActivity, IconAlert, IconArrowRight, IconBoxes, IconGithub, IconPlay, IconPlus, IconTerminal } from "./ui/icons";
+import { Card, CardHeader, EmptyState, ErrorNotice, PageHeader, Skeleton, StatCard } from "./ui/primitives";
 
 export function Dashboard() {
-  const { org, orgId, role, user } = useConsole();
+  const { org, orgId, role } = useConsole();
   const { t } = useT();
   const tenants = useTenants(orgId);
   const conns = useConnections(orgId);
@@ -39,31 +39,23 @@ export function Dashboard() {
 
   const feed = activity.flatMap((q, i) => (q.data?.latest_operation ? [{ tenant: items[i], op: q.data.latest_operation }] : []));
   const base = `/o/${org.slug}`;
-  const quick = [
-    canAdminister(role) ? { href: `${base}/members`, label: t.overview.qaInvite, icon: IconUsers } : null,
-    canAdminister(role) ? { href: `${base}/github`, label: t.overview.qaGithub, icon: IconGithub } : null,
-    canAdminister(role) ? { href: `${base}/activity`, label: t.overview.qaActivity, icon: IconShield } : null,
-    { href: `${base}/help`, label: t.overview.qaHelp, icon: IconBook },
-  ].filter((q): q is { href: string; label: string; icon: typeof IconBook } => !!q);
-
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={org.display_name}
-        title={t.overview.greeting(user.display_name)}
-        description={t.overview.description}
+        title={t.nav.overview}
+        action={<LinkButton href={`${base}/account#coder`}><IconTerminal size={15} /> {t.account.coder}</LinkButton>}
       />
 
       <OnboardingChecklist />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label={t.overview.statTenants} icon={<IconBoxes size={15} />} value={tenants.isPending ? <Skeleton className="h-7 w-10" /> : items.length} hint={busy ? t.overview.inProgress(busy) : t.overview.statTenantsHint} />
-        <StatCard label={t.overview.statRunning} icon={<IconPlay size={14} />} value={tenants.isPending ? <Skeleton className="h-7 w-10" /> : running} tone={running ? "success" : "neutral"} hint={t.overview.statRunningHint} />
+        <StatCard label={t.overview.statRunning} icon={<IconPlay size={14} />} value={tenants.isPending ? <Skeleton className="h-7 w-10" /> : running} hint={t.overview.statRunningHint} />
         <StatCard label={t.overview.statAttention} icon={<IconAlert size={15} />} value={tenants.isPending ? <Skeleton className="h-7 w-10" /> : attention} tone={attention ? "danger" : "neutral"} hint={attention ? t.overview.statAttentionHint : t.overview.allClear} />
-        <StatCard label={t.overview.statGithub} icon={<IconGithub size={15} />} value={<span className="text-lg">{ghLabel}</span>} tone={active ? "success" : conns.data?.items.length ? "warning" : "neutral"} hint={active?.account_login ?? undefined} />
+        <StatCard label={t.overview.statGithub} icon={<IconGithub size={15} />} value={<span className="text-lg">{ghLabel}</span>} tone={active ? "neutral" : conns.data?.items.length ? "warning" : "neutral"} hint={active?.account_login ?? undefined} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Card>
           <CardHeader
             title={t.overview.tenantsTitle}
@@ -92,42 +84,24 @@ export function Dashboard() {
           )}
         </Card>
 
-        <div className="space-y-6">
-          <Card>
-            <CardHeader title={t.overview.activityTitle} description={t.overview.activityBody} />
-            {feed.length === 0 ? (
-              <EmptyState icon={<IconActivity size={18} />} title={t.overview.nothingYet} description={t.overview.nothingYetBody} />
-            ) : (
-              <ol className="stagger divide-y divide-border">
-                {feed.map(({ tenant, op }, i) => (
-                  <li key={op.id} style={{ "--i": i } as React.CSSProperties} className="flex items-center gap-3 px-5 py-3.5">
-                    <span aria-hidden className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${op.state === "succeeded" ? "bg-success-soft text-success" : isOperationActive(op.state) ? "bg-info-soft text-info" : "bg-danger-soft text-danger"}`}><IconActivity size={14} /></span>
-                    <div className="min-w-0 flex-1">
-                      <Link href={`${base}/operations/${op.id}`} className="block truncate text-sm font-medium hover:underline">{tenant.slug}</Link>
-                      <p className="text-xs text-muted">{isOperationActive(op.state) ? t.overview.inProgressShort : op.state === "succeeded" ? t.overview.completed : t.overview.failed}</p>
-                    </div>
-                    <Badge dot live={isOperationActive(op.state)} tone={op.state === "succeeded" ? "success" : isOperationActive(op.state) ? "info" : "danger"}>{t.states[op.state] ?? op.state}</Badge>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </Card>
-
-          <Card>
-            <CardHeader title={t.overview.quickActions} />
-            <ul className="divide-y divide-border">
-              {quick.map(({ href, label, icon: Icon }) => (
-                <li key={href}>
-                  <Link href={href} className="group flex h-full items-center gap-3 px-5 py-3.5 text-sm transition-colors hover:bg-hover">
-                    <Icon size={15} className="text-subtle transition-colors group-hover:text-accent" />
-                    <span className="flex-1">{label}</span>
-                    <IconArrowRight size={13} className="text-subtle opacity-0 transition-all group-hover:opacity-100" />
-                  </Link>
+        <Card>
+          <CardHeader title={t.overview.activityTitle} description={t.overview.activityBody} />
+          {feed.length === 0 ? (
+            <EmptyState icon={<IconActivity size={18} />} title={t.overview.nothingYet} description={t.overview.nothingYetBody} />
+          ) : (
+            <ol className="stagger divide-y divide-border">
+              {feed.map(({ tenant, op }, i) => (
+                <li key={op.id} style={{ "--i": i } as React.CSSProperties} className="flex items-center gap-3 px-5 py-3.5">
+                  <span aria-hidden className="text-subtle"><IconActivity size={14} /></span>
+                  <div className="min-w-0 flex-1">
+                    <Link href={`${base}/operations/${op.id}`} className="block truncate text-sm font-medium hover:underline">{tenant.slug}</Link>
+                  </div>
+                  <span className={op.state === "succeeded" || isOperationActive(op.state) ? "text-xs text-muted" : "text-xs text-danger"}>{t.states[op.state] ?? op.state}</span>
                 </li>
               ))}
-            </ul>
-          </Card>
-        </div>
+            </ol>
+          )}
+        </Card>
       </div>
     </div>
   );

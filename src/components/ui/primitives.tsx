@@ -17,7 +17,7 @@ import { useT } from "@/lib/preferences/client";
 import { IconAlert, IconCheck, IconInbox, IconInfo, IconRefresh } from "./icons";
 
 export function Card({ children, className = "" }: Readonly<{ children: ReactNode; className?: string }>) {
-  return <section className={`animate-enter rounded-xl border border-border bg-surface shadow-sm shadow-shadow ${className}`}>{children}</section>;
+  return <section className={`animate-enter rounded-md border border-border bg-surface ${className}`}>{children}</section>;
 }
 
 export function CardHeader({
@@ -78,10 +78,10 @@ export function PageHeader({
   eyebrow,
 }: Readonly<{ title: string; description?: string; action?: ReactNode; eyebrow?: ReactNode }>) {
   return (
-    <div className="mb-8 flex animate-enter flex-wrap items-end justify-between gap-4">
+    <div className="mb-5 flex animate-enter flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         {eyebrow ? <div className="mb-2 text-xs font-medium uppercase tracking-[0.12em] text-accent">{eyebrow}</div> : null}
-        <h1 className="text-[1.65rem] font-semibold leading-tight tracking-tight">{title}</h1>
+        <h1 className="text-xl font-semibold leading-tight tracking-tight">{title}</h1>
         {description ? <p className="mt-1.5 max-w-2xl text-sm text-muted">{description}</p> : null}
       </div>
       {action ? <div className="flex items-center gap-2">{action}</div> : null}
@@ -161,7 +161,7 @@ export function NotAvailable({ title, description }: Readonly<{ title: string; d
   );
 }
 
-/** Metric tile. `icon` sits top-right in a tinted chip; `tone` colours the chip and a soft top glow. */
+/** Metric tile. `icon` sits top-right in a tinted chip. `tone` colours the chip. */
 export function StatCard({
   label,
   value,
@@ -176,10 +176,8 @@ export function StatCard({
     danger: "bg-danger-soft text-danger",
     info: "bg-info-soft text-info",
   }[tone];
-  const glow = { neutral: "from-hover", success: "from-success/[0.07]", warning: "from-warning/[0.07]", danger: "from-danger/[0.08]", info: "from-info/[0.07]" }[tone];
   return (
-    <div className="group relative animate-enter overflow-hidden rounded-xl border border-border bg-surface px-5 py-4 shadow-sm shadow-shadow transition-colors duration-200 hover:border-border-strong">
-      <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b ${glow} to-transparent`} />
+    <div className="min-w-0 rounded-md border border-border bg-surface px-4 py-4">
       <div className="relative flex items-start justify-between gap-3">
         <div className="text-xs font-medium text-muted">{label}</div>
         {icon ? <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${chip}`}>{icon}</span> : null}

@@ -15,7 +15,7 @@ const LIVE = ["provisioning", "deleting", "starting", "stopping"];
 export function StateBadge({ tenant }: Readonly<{ tenant: Pick<Tenant, "observed_state" | "desired_state"> }>) {
   const { t } = useT();
   const s = tenantStateLabel(tenant);
-  return <Badge tone={s.tone} dot live={LIVE.includes(tenant.observed_state)}>{s.key ? t.states[s.key] : s.label}</Badge>;
+  return <Badge tone={s.tone === "success" ? "neutral" : s.tone} dot live={LIVE.includes(tenant.observed_state)}>{s.key ? t.states[s.key] : s.label}</Badge>;
 }
 
 /** Plain-language name of any Manager state string (tenant desired state, workspace state…). */

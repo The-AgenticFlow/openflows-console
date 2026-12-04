@@ -1,5 +1,5 @@
 // ConsoleShell: signed-in application frame. Left sidebar (logo, organisation
-// switcher, grouped navigation, account entry and role badge) on desktop; a
+// footer switcher, grouped navigation and account entry) on desktop; a
 // slide-in drawer on small screens. The desktop sidebar collapses to an icon
 // rail; that choice is a per-browser convenience kept in localStorage
 // (`of_sidebar_collapsed`) and the page renders correctly without it. The top
@@ -27,7 +27,6 @@ import {
   IconActivity, IconBoxes, IconGithub, IconHelp, IconHome, IconMenu, IconPanelLeft, IconPlus, IconSettings, IconShield, IconUser, IconUsers,
 } from "../ui/icons";
 import { Logo } from "../ui/logo";
-import { Badge } from "../ui/primitives";
 import { useConsole } from "./console-context";
 import { NotificationBell } from "./notifications";
 import { OrgSwitcher } from "./org-switcher";
@@ -72,11 +71,10 @@ function NavLink({ href, label, icon, exact, collapsed }: Readonly<{ href: strin
       aria-current={active ? "page" : undefined}
       title={collapsed ? label : undefined}
       className={`group relative flex h-9 items-center gap-3 rounded-lg px-2.5 text-[13px] font-medium transition-colors duration-150 ${collapsed ? "justify-center" : ""} ${
-        active ? "bg-hover-strong text-foreground" : "text-muted hover:bg-hover hover:text-foreground"
+        active ? "bg-surface-muted text-foreground" : "text-muted hover:bg-hover hover:text-foreground"
       }`}
     >
-      {active ? <span aria-hidden className="absolute -left-3 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-accent shadow-[0_0_12px_var(--accent)]" /> : null}
-      <Icon size={17} className={`transition-colors ${active ? "text-accent" : "text-subtle group-hover:text-muted"}`} />
+      <Icon size={17} className={`transition-colors ${active ? "text-foreground" : "text-subtle group-hover:text-muted"}`} />
       <span className={collapsed ? "sr-only" : "truncate"}>{label}</span>
     </Link>
   );
@@ -147,8 +145,7 @@ export function ConsoleShell({ children }: Readonly<{ children: ReactNode }>) {
           {rail ? null : <span className="truncate">OpenFlows</span>}
         </Link>
       </div>
-      {rail ? null : <OrgSwitcher />}
-      <nav aria-label={t.nav.primary} className="flex flex-col gap-5">
+      <nav aria-label={t.nav.primary} className="min-h-0 overflow-y-auto flex flex-col gap-5">
         <NavGroup label={t.nav.workspace} collapsed={rail}>
           <NavLink href={base} label={t.nav.overview} icon="overview" exact collapsed={rail} />
           <NavLink href={`${base}/tenants`} label={t.nav.tenants} icon="tenants" collapsed={rail} />
@@ -168,12 +165,9 @@ export function ConsoleShell({ children }: Readonly<{ children: ReactNode }>) {
       <div className="mt-auto flex flex-col gap-0.5">
         <NavLink href={`${base}/help`} label={t.nav.help} icon="help" collapsed={rail} />
         <NavLink href={`${base}/account`} label={t.nav.account} icon="account" collapsed={rail} />
-        {rail ? null : (
-          <div className="mt-3 flex items-center justify-between rounded-lg border border-border bg-surface-muted/60 px-3 py-2 text-xs text-muted">
-            <span>{t.nav.role}</span>
-            <Badge tone={role === "viewer" ? "neutral" : "info"}>{t.roles[role]}</Badge>
-          </div>
-        )}
+        <div className="mt-2 border-t border-border pt-2">
+          <OrgSwitcher collapsed={rail} />
+        </div>
       </div>
     </div>
   );
@@ -182,7 +176,7 @@ export function ConsoleShell({ children }: Readonly<{ children: ReactNode }>) {
     <div className="flex min-h-screen">
       <a href="#main" className="sr-only z-50 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-on-primary focus:not-sr-only focus:fixed focus:left-3 focus:top-3">{t.nav.skipToContent}</a>
       <aside
-        className={`sticky top-0 hidden h-screen shrink-0 border-r border-border bg-surface/70 transition-[width] duration-300 ease-out md:block ${collapsed ? "w-[68px]" : "w-64"}`}
+        className={`sticky top-0 z-30 hidden h-screen shrink-0 border-r border-border bg-surface transition-[width] duration-300 ease-out md:block ${collapsed ? "w-[68px]" : "w-56"}`}
       >
         {sidebar(collapsed)}
       </aside>
@@ -200,7 +194,7 @@ export function ConsoleShell({ children }: Readonly<{ children: ReactNode }>) {
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-canvas/80 px-4 backdrop-blur-xl md:px-6">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-canvas px-4 md:px-6">
           <button type="button" aria-label={t.nav.openMenu} className="-ml-1 rounded-lg p-2 text-muted hover:bg-surface-muted hover:text-foreground md:hidden" onClick={() => setDrawer(true)}>
             <IconMenu size={18} />
           </button>
@@ -226,7 +220,7 @@ export function ConsoleShell({ children }: Readonly<{ children: ReactNode }>) {
             <UserMenu />
           </div>
         </header>
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none md:px-8 md:py-10">
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[96rem] flex-1 px-4 py-5 outline-none md:px-6 md:py-6">
           <OrgStatusBanner />
           <div key={pathname}>{children}</div>
         </main>
