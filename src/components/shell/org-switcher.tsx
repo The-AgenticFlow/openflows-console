@@ -18,7 +18,6 @@ export function OrgSwitcher({ collapsed }: Readonly<{ collapsed: boolean }>) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     if (!open) return;
     menu.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
@@ -53,12 +52,10 @@ export function OrgSwitcher({ collapsed }: Readonly<{ collapsed: boolean }>) {
         <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-surface-muted text-xs font-semibold text-foreground">
           {org.display_name.slice(0, 1).toUpperCase()}
         </span>
-        {collapsed ? null : <>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium">{org.display_name}</span>
-        </span>
+        {collapsed ? null : (<>
+        <span className="min-w-0 flex-1 truncate text-sm font-medium">{org.display_name}</span>
         <IconChevronsUpDown size={14} className="text-subtle" />
-        </>}
+        </>)}
       </button>
       {open ? (
         <div
