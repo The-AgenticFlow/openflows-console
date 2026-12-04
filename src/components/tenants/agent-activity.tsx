@@ -11,9 +11,9 @@ import { useAgentActivity } from "@/lib/client/queries";
 import { relativeTime } from "@/lib/i18n";
 import { useT } from "@/lib/preferences/client";
 
-import { useConsole } from "./shell/console-context";
-import { IconAlert, IconGithub, IconTerminal } from "./ui/icons";
-import { Badge, Card, CardHeader, EmptyState, Skeleton, type Tone } from "./ui/primitives";
+import { useConsole } from "../shell/console-context";
+import { IconAlert, IconGithub, IconTerminal } from "../ui/icons";
+import { Badge, Card, CardHeader, EmptyState, Skeleton, type Tone } from "../ui/primitives";
 
 const TONE: Record<string, Tone> = {
   running: "info",

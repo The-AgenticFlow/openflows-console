@@ -20,12 +20,12 @@ import { formatDateTime, relativeTime } from "@/lib/i18n";
 import { canOperate, isOperationActive, type RuntimeStatus } from "@/lib/manager/contract";
 import { useT } from "@/lib/preferences/client";
 
-import { useConsole } from "./shell/console-context";
-import { Button } from "./ui/button";
-import { ConfirmDialog } from "./ui/confirm-dialog";
-import { IconAlert, IconRefresh, IconTerminal } from "./ui/icons";
-import { Badge, Card, CardHeader, ErrorNotice, type Tone } from "./ui/primitives";
-import { useToast } from "./ui/toast";
+import { useConsole } from "../shell/console-context";
+import { Button } from "../ui/button";
+import { ConfirmDialog } from "../ui/confirm-dialog";
+import { IconAlert, IconRefresh, IconTerminal } from "../ui/icons";
+import { Badge, Card, CardHeader, ErrorNotice, type Tone } from "../ui/primitives";
+import { useToast } from "../ui/toast";
 
 const TONE: Record<string, Tone> = {
   healthy: "success",

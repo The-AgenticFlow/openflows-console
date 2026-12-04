@@ -16,13 +16,13 @@ import { useTenantAction } from "@/lib/client/queries";
 import { type Tenant, type TenantAction, tenantActions } from "@/lib/manager/contract";
 import { useT } from "@/lib/preferences/client";
 
-import { useConsole } from "./shell/console-context";
+import { useConsole } from "../shell/console-context";
+import { Button } from "../ui/button";
+import { ConfirmDialog } from "../ui/confirm-dialog";
+import { IconPlay, IconRefresh, IconX } from "../ui/icons";
+import { ErrorNotice } from "../ui/primitives";
+import { useToast } from "../ui/toast";
 import { ACTION_RULES } from "./tenant-status";
-import { Button } from "./ui/button";
-import { ConfirmDialog } from "./ui/confirm-dialog";
-import { IconPlay, IconRefresh, IconX } from "./ui/icons";
-import { ErrorNotice } from "./ui/primitives";
-import { useToast } from "./ui/toast";
 
 const ACTION_ICON: Partial<Record<TenantAction, typeof IconPlay>> = { start: IconPlay, clean: IconRefresh, delete: IconX };
 

@@ -1,7 +1,7 @@
 // Tenants list page.
 import type { Metadata } from "next";
 
-import { CreateTenantButton, TenantList } from "@/components/tenant-list";
+import { CreateTenantButton, TenantList } from "@/components/tenants/tenant-list";
 import { PageHeader } from "@/components/ui/primitives";
 import { getMessages } from "@/lib/i18n/server";
 

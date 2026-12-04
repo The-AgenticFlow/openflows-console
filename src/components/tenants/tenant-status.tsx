@@ -8,7 +8,7 @@
 import { type Tenant, type TenantAction, tenantStateLabel } from "@/lib/manager/contract";
 import { useT } from "@/lib/preferences/client";
 
-import { Badge } from "./ui/primitives";
+import { Badge } from "../ui/primitives";
 
 const LIVE = ["provisioning", "deleting", "starting", "stopping"];
 

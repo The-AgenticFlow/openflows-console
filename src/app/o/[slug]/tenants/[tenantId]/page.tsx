@@ -1,7 +1,7 @@
 // Tenant detail page (stable, shareable URL within the organisation).
 import type { Metadata } from "next";
 
-import { TenantDetail } from "@/components/tenant-detail";
+import { TenantDetail } from "@/components/tenants/tenant-detail";
 import { getMessages } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {

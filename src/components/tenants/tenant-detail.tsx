@@ -11,15 +11,15 @@ import { useRepositoryNames, useTenant, useTenantStatus } from "@/lib/client/que
 import { canOperate, isOperationActive, type TenantAction } from "@/lib/manager/contract";
 import { useT } from "@/lib/preferences/client";
 
+import { OperationProgress } from "../operation-progress";
+import { useConsole } from "../shell/console-context";
+import { LinkButton } from "../ui/button";
+import { IconActivity, IconGithub, IconTerminal } from "../ui/icons";
+import { Card, CardHeader, EmptyState, ErrorNotice, Field, Skeleton } from "../ui/primitives";
 import { AgentActivityCard } from "./agent-activity";
-import { OperationProgress } from "./operation-progress";
 import { RuntimeHealthCard } from "./runtime-health";
-import { useConsole } from "./shell/console-context";
 import { TenantActions } from "./tenant-actions";
 import { StateBadge, useStateName } from "./tenant-status";
-import { LinkButton } from "./ui/button";
-import { IconActivity, IconGithub, IconTerminal } from "./ui/icons";
-import { Card, CardHeader, EmptyState, ErrorNotice, Field, Skeleton } from "./ui/primitives";
 
 const ACTIONS: TenantAction[] = ["start", "stop", "clean", "delete"];
 

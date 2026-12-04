@@ -15,7 +15,7 @@ import { useT } from "@/lib/preferences/client";
 
 import { OnboardingChecklist } from "./onboarding-checklist";
 import { useConsole } from "./shell/console-context";
-import { StateBadge } from "./tenant-status";
+import { StateBadge } from "./tenants/tenant-status";
 import { LinkButton } from "./ui/button";
 import { IconActivity, IconAlert, IconArrowRight, IconBoxes, IconGithub, IconPlay, IconPlus, IconTerminal } from "./ui/icons";
 import { Card, CardHeader, EmptyState, ErrorNotice, PageHeader, Skeleton, StatCard } from "./ui/primitives";
