@@ -2,7 +2,7 @@
 // title, link), whether it is ready or paused, what the agents are doing with it
 // (progress, phase, active role, translated blocked reason) and its pull request,
 // which links to GitHub where review and merge happen. Operators can mark a
-// queued item ready or paused, move it up or down among the queued items, retry
+// queued or active item ready or paused, move queued items up or down, retry
 // a failed or closed one, or ask to remove it (the board confirms removal).
 // Every change sends the version the card was rendered with; a stale card gets
 // VERSION_CONFLICT and the board refreshes. Moves are buttons, not drag-only, so
@@ -122,21 +122,21 @@ export function BacklogCard({
 
         {canEdit ? (
           <div className="flex flex-wrap items-center gap-1 border-t border-border pt-2">
+            {column !== "done" && column !== "closed" ? (
+              <Button variant={ready ? "ghost" : "secondary"} className="h-7 px-2.5 text-xs" loading={update.isPending && update.variables?.readiness !== undefined} onClick={() => change({ readiness: ready ? "paused" : "ready" })}>
+                {ready ? null : <IconPlay size={12} />}
+                {ready ? b.pause : b.markReady}
+              </Button>
+            ) : null}
             {column === "backlog" ? (
-              <>
-                <Button variant={ready ? "ghost" : "secondary"} className="h-7 px-2.5 text-xs" loading={update.isPending && update.variables?.readiness !== undefined} onClick={() => change({ readiness: ready ? "paused" : "ready" })}>
-                  {ready ? null : <IconPlay size={12} />}
-                  {ready ? b.pause : b.markReady}
-                </Button>
-                <span className="inline-flex">
+              <span className="inline-flex">
                 <button type="button" className={iconButton} aria-label={b.moveUp(item.issue_number)} title={b.moveUp(item.issue_number)} disabled={!up || update.isPending} onClick={() => up && change({ move: up })}>
                   <IconChevronRight size={14} className="-rotate-90" />
                 </button>
                 <button type="button" className={iconButton} aria-label={b.moveDown(item.issue_number)} title={b.moveDown(item.issue_number)} disabled={!down || update.isPending} onClick={() => down && change({ move: down })}>
                   <IconChevronRight size={14} className="rotate-90" />
                 </button>
-                </span>
-              </>
+              </span>
             ) : null}
             {column === "closed" && canRequeue(item) ? (
               <Button variant="secondary" className="h-7 px-2.5 text-xs" loading={update.isPending} onClick={() => change({ requeue: true })}>

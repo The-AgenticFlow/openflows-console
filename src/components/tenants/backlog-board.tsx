@@ -73,7 +73,7 @@ export function BacklogBoard({ tenant }: Readonly<{ tenant: Tenant }>) {
       ) : (
         <div className="space-y-4 p-5">
           {q.data.enforced === false ? <Notice tone="warning">{b.notEnforced}</Notice> : null}
-          {!running ? (
+          {tenant.observed_state === "stopped" || tenant.observed_state === "paused" ? (
             <Notice tone="info">{b.stopped}{lastReport ? ` ${b.lastReport(relativeTime(lastReport, locale, t))}.` : ""}</Notice>
           ) : null}
 

@@ -5,7 +5,8 @@
 // dispatching: items arrive paused unless the person ticks "mark ready", so an
 // agent never starts on something by accident. Each issue keeps one
 // Idempotency-Key across retries, so a double-submit cannot add it twice; a
-// partial failure keeps the failed issues selected and explains why. Built on
+// partial failure keeps retryable issues selected and explains why; an issue
+// already added by another operator counts as satisfied. Built on
 // the native <dialog> like ConfirmDialog (focus trap and Escape for free).
 "use client";
 
@@ -77,15 +78,22 @@ export function AddIssueDialog({ tenantId, open, onClose }: Readonly<{ tenantId:
         keysByIssue.current.delete(n);
         ok += 1;
       } catch (e) {
+        if (e instanceof ConsoleError && e.code === "BACKLOG_DUPLICATE") {
+          keysByIssue.current.delete(n);
+          continue;
+        }
         failed.add(n);
-        firstError ??= e instanceof ConsoleError ? e : null;
+        firstError ??= e instanceof ConsoleError ? e : new ConsoleError({
+          code: "SERVICE_UNAVAILABLE", message: "Cannot reach OpenFlows.", status: 0,
+          retryable: true, recovery: "Check your connection and try again.",
+        });
         if (!(e instanceof ConsoleError) || !e.retryable) keysByIssue.current.delete(n);
       }
     }
     await qc.invalidateQueries({ queryKey: backlogKey(orgId, tenantId) });
     setPending(false);
     if (failed.size === 0) {
-      toast.show({ kind: "success", title: d.added(ok) });
+      if (ok > 0) toast.show({ kind: "success", title: d.added(ok) });
       reset();
       onClose();
       return;
