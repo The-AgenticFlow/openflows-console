@@ -101,7 +101,7 @@ async function send(method: string, path: string, body: unknown, idempotencyKey:
   return res;
 }
 
-async function request<T>(method: string, path: string, body?: unknown, idempotencyKey?: string): Promise<T> {
+export async function request<T>(method: string, path: string, body?: unknown, idempotencyKey?: string): Promise<T> {
   const res = await send(method, path, body, idempotencyKey, true);
   if (!res.ok) {
     const err = await parseError(res);

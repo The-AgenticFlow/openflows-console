@@ -5,7 +5,7 @@
 // asynchronous (202 + operation): we send the user to the tenant page, which
 // shows provisioning progress. One idempotency key per attempt is reused on
 // retry so a double-submit cannot create two tenants. A side panel explains
-// what creating a tenant does. Text follows the active language.
+// what creating a tenant does (agents work from its backlog, which starts empty). Text follows the language.
 "use client";
 
 import Link from "next/link";
@@ -179,7 +179,7 @@ export function TenantCreateWizard() {
         <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent"><IconSparkles size={16} /></span>
         <h2 className="mt-3 text-sm font-semibold">{w.whatHappens}</h2>
         <ol className="mt-3 space-y-3">
-          {[w.whatHappens1, w.whatHappens2, w.whatHappens3].map((s, i) => (
+          {[w.whatHappens1, w.whatHappens2, w.whatHappens3, w.whatHappens4].map((s, i) => (
             <li key={s} className="flex gap-3 text-[13px] leading-relaxed text-muted">
               <span aria-hidden className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border-strong text-[11px] font-semibold text-foreground">{i + 1}</span>
               {s}

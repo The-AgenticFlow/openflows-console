@@ -5,7 +5,7 @@
 // (Cancel, "Type … to confirm") follow the active language.
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import type { ConsoleError } from "@/lib/client/api";
 import { useT } from "@/lib/preferences/client";
@@ -38,6 +38,8 @@ export function ConfirmDialog({
 }>) {
   const { t } = useT();
   const ref = useRef<HTMLDialogElement>(null);
+  // Unique per dialog: a page can hold several (tenant actions, backlog removal).
+  const id = useId();
   const [typed, setTyped] = useState("");
 
   useEffect(() => {
@@ -52,8 +54,8 @@ export function ConfirmDialog({
   return (
     <dialog
       ref={ref}
-      aria-labelledby="confirm-title"
-      aria-describedby="confirm-desc"
+      aria-labelledby={`${id}-title`}
+      aria-describedby={`${id}-desc`}
       onClose={() => { setTyped(""); onClose(); }}
       onCancel={(e) => { if (pending) e.preventDefault(); }}
       className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-border bg-surface p-0 text-foreground shadow-xl backdrop:bg-overlay"
@@ -64,16 +66,16 @@ export function ConfirmDialog({
         className="space-y-4 p-6"
       >
         <div>
-          <h2 id="confirm-title" className="text-base font-semibold">{title}</h2>
-          <p id="confirm-desc" className="mt-1.5 text-sm text-muted">{description}</p>
+          <h2 id={`${id}-title`} className="text-base font-semibold">{title}</h2>
+          <p id={`${id}-desc`} className="mt-1.5 text-sm text-muted">{description}</p>
         </div>
         {requireText ? (
           <div>
-            <label htmlFor="confirm-text" className="mb-1.5 block text-sm font-medium">
+            <label htmlFor={`${id}-text`} className="mb-1.5 block text-sm font-medium">
               {t.common.typeToConfirm.split("{text}")[0]}<span className="font-mono">{requireText}</span>{t.common.typeToConfirm.split("{text}")[1]}
             </label>
             <input
-              id="confirm-text"
+              id={`${id}-text`}
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
               autoComplete="off"

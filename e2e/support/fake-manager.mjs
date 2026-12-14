@@ -13,6 +13,9 @@
 //   `POST /api/v1/invitations/accept` with it succeeds; any other token is a
 //   404, which is how Manager reports an unusable invitation (it does not say
 //   why). The fake keeps no state, so a test can be retried or run in any order.
+// - The tenant's backlog holds one item in every board column (and one in the
+//   Closed lane). Backlog writes (add, change, remove) answer with a plausible
+//   item but change nothing, so the board a test sees is always the same.
 // - Unknown routes return 404 JSON, so a Console page that asks for something
 //   this fake does not model degrades the way it would on an older Manager.
 // This is test tooling. It never listens in production and holds no secrets.
@@ -26,6 +29,22 @@ const now = () => new Date().toISOString();
 
 const org = { organization_id: ORG, slug: "e2e", display_name: "E2E Org", role: "admin", status: "ready" };
 const tenant = { id: TENANT, organization_id: ORG, slug: "finewa", github_repository_id: 4242, desired_state: "running", observed_state: "running", fleet_size: 1 };
+const issue = (n) => `https://github.com/e2e-user/finewa/issues/${n}`;
+const item = (n, title, over) => ({
+  id: `00000000-0000-4000-8000-0000000000${String(n).padStart(2, "0")}`, issue_number: n, issue_url: issue(n), title,
+  readiness: "ready", rank: n * 1024, archived_at: null, progress: "queued", phase: null, blocked_reason: null,
+  ticket_id: null, active_role: null, pr_number: null, pr_state: null, issue_state: "open", claim_expires_at: null,
+  stale: false, version: 1, last_runtime_report_at: now(), created_at: now(), updated_at: now(), ...over,
+});
+const backlog = () => [
+  item(14, "Add search to the dashboard", { rank: 0 }),
+  item(15, "Export reports as CSV", { readiness: "paused", rank: 1024 }),
+  item(12, "Fix login redirect", { progress: "in_progress", phase: "building", active_role: "forge", ticket_id: "T-012" }),
+  item(9, "Dark mode", { progress: "in_review", pr_number: 21, pr_state: "open", active_role: "sentinel", ticket_id: "T-009" }),
+  item(7, "Payments webhook", { progress: "needs_input", blocked_reason: "HUMAN_INPUT_REQUIRED", ticket_id: "T-007" }),
+  item(3, "Typo in footer", { progress: "done", pr_number: 18, pr_state: "merged", ticket_id: "T-003" }),
+  item(2, "Old migration", { progress: "failed", blocked_reason: "ATTEMPTS_EXHAUSTED", ticket_id: "T-002" }),
+];
 const chat = (over) => ({ ticket_id: "T-1", role: "forge", status: "running", error_code: null, retryable: null, started_at: now(), updated_at: now(), ...over });
 
 const routes = [
@@ -49,6 +68,22 @@ const routes = [
       ],
     }),
   ],
+  ["GET", new RegExp(`^/api/v1/organizations/${ORG}/tenants/${TENANT}/backlog$`), () => ({ items: backlog(), enforced: true, tenant_state: "running" })],
+  [
+    "GET",
+    new RegExp(`^/api/v1/organizations/${ORG}/tenants/${TENANT}/backlog/candidates$`),
+    () => ({
+      items: [
+        { number: 20, title: "Add audit log export", html_url: issue(20), labels: ["enhancement"], in_backlog: false },
+        { number: 21, title: "Improve onboarding copy", html_url: issue(21), labels: [], in_backlog: false },
+        { number: 14, title: "Add search to the dashboard", html_url: issue(14), labels: [], in_backlog: true },
+      ],
+      next_page: null,
+    }),
+  ],
+  ["POST", new RegExp(`^/api/v1/organizations/${ORG}/tenants/${TENANT}/backlog$`), () => item(20, "Add audit log export", { readiness: "paused" })],
+  ["PATCH", new RegExp(`^/api/v1/organizations/${ORG}/tenants/${TENANT}/backlog/[0-9a-f-]+$`), () => item(15, "Export reports as CSV", { version: 2 })],
+  ["DELETE", new RegExp(`^/api/v1/organizations/${ORG}/tenants/${TENANT}/backlog/[0-9a-f-]+$`), () => item(15, "Export reports as CSV", { archived_at: now() })],
   ["GET", new RegExp(`^/api/v1/organizations/${ORG}/github/connections$`), () => ({ items: [{ id: CONNECTION, organization_id: ORG, installation_id: 1, account_type: "User", account_login: "e2e-user", status: "active", connected_at: now(), last_reconciled_at: now() }] })],
   ["GET", new RegExp(`^/api/v1/organizations/${ORG}/github/connections/${CONNECTION}/repositories$`), () => ({ items: [{ id: 4242, full_name: "e2e-user/finewa" }] })],
   ["GET", new RegExp(`^/api/v1/organizations/${ORG}/invitations$`), () => ({ items: [] })],

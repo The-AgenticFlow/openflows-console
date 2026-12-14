@@ -1,5 +1,7 @@
-// TenantDetail puts agent work and the latest operation first. Runtime diagnostics
-// sit alongside that work, with support identifiers and lifecycle help in disclosures.
+// TenantDetail puts agent work and the latest operation first. The backlog board
+// (what agents may work on) spans the page under the header, from provisioning on,
+// so a new tenant can be given work before it runs. Runtime diagnostics sit
+// alongside that work, with support identifiers and lifecycle help in disclosures.
 // Operation progress comes from Manager so it survives reloads. A missing tenant
 // shows a terminal state after deletion.
 "use client";
@@ -17,6 +19,7 @@ import { LinkButton } from "../ui/button";
 import { IconActivity, IconGithub, IconTerminal } from "../ui/icons";
 import { Card, CardHeader, EmptyState, ErrorNotice, Field, Skeleton } from "../ui/primitives";
 import { AgentActivityCard } from "./agent-activity";
+import { BacklogBoard } from "./backlog-board";
 import { RuntimeHealthCard } from "./runtime-health";
 import { TenantActions } from "./tenant-actions";
 import { StateBadge, useStateName } from "./tenant-status";
@@ -82,6 +85,8 @@ export function TenantDetail({ tenantId }: Readonly<{ tenantId: string }>) {
           ))}
         </dl>
       </section>
+
+      {tn.observed_state !== "deleting" && tn.observed_state !== "deleted" ? <BacklogBoard tenant={tn} /> : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-6 empty:hidden">
