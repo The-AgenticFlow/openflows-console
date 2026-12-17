@@ -1,13 +1,19 @@
 // Route-level error boundary: a calm, recoverable message. Never renders the
 // raw error text (it can carry internal detail); the digest is a support ID.
 // Text follows the visitor's language.
+//
+// Retry uses Next's `retry()`, which re-fetches the server data and re-renders
+// the segment. `reset()` only clears the error state and re-renders with the
+// payload that already failed, so after a server-side failure (such as a
+// Manager blip during a page refresh) it left the visitor stuck until they
+// reloaded the whole browser tab.
 "use client";
 
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { useT } from "@/lib/preferences/client";
 
-export default function ErrorPage({ error, reset }: Readonly<{ error: Error & { digest?: string }; reset: () => void }>) {
+export default function ErrorPage({ error, retry }: Readonly<{ error: Error & { digest?: string }; retry: () => void }>) {
   const { t } = useT();
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 text-center">
@@ -18,7 +24,7 @@ export default function ErrorPage({ error, reset }: Readonly<{ error: Error & { 
       <h1 className="text-2xl font-semibold tracking-tight">{t.pages.error}</h1>
       <p className="mt-1.5 max-w-sm text-sm text-muted">{t.pages.errorBody}</p>
       {error.digest ? <p className="mt-3 font-mono text-xs text-subtle">{t.pages.reference}: {error.digest}</p> : null}
-      <div className="mt-6"><Button variant="primary" onClick={reset}>{t.common.retry}</Button></div>
+      <div className="mt-6"><Button variant="primary" onClick={() => retry()}>{t.common.retry}</Button></div>
       </div>
     </main>
   );
