@@ -11,19 +11,21 @@ const RETRYABLE_STATUS = new Set([502, 503, 504]);
 const RETRY_DELAY_MS = 250;
 
 export async function fetchWithRetry(
-  doFetch: () => Promise<Response>,
+  url: string,
+  init: RequestInit,
   delayMs: number = RETRY_DELAY_MS,
+  doFetch: (url: string, init: RequestInit) => Promise<Response> = fetch,
 ): Promise<Response> {
   let first: Response | undefined;
   try {
-    first = await doFetch();
+    first = await doFetch(url, init);
     if (!RETRYABLE_STATUS.has(first.status)) return first;
   } catch {
     // Network-level failure: fall through to the single retry below.
   }
   await new Promise((resolve) => setTimeout(resolve, delayMs));
   try {
-    return await doFetch();
+    return await doFetch(url, init);
   } catch (e) {
     // The retry failed too: surface the earlier gateway response if there was
     // one, otherwise the network error itself.
