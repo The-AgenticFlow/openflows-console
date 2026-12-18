@@ -7,6 +7,7 @@ import { cookies } from "next/headers";
 
 import { getEnv } from "../config/env";
 import type { CursorPage, InvitationPreview, Me, OrgSummary } from "../manager/contract";
+import { fetchWithRetry } from "./transient-retry";
 
 export class UnauthenticatedError extends Error {}
 export class NotFoundError extends Error {}
@@ -27,10 +28,8 @@ export async function signInPath(): Promise<string> {
 async function get<T>(path: string): Promise<T> {
   const jar = await cookies();
   const cookie = jar.getAll().map((c) => `${c.name}=${c.value}`).join("; ");
-  const res = await fetch(`${getEnv("OPENFLOWS_MANAGER_URL")}${path}`, {
-    headers: { cookie, accept: "application/json" },
-    cache: "no-store",
-  });
+  // Retried once on a transient blip (see transient-retry.ts).
+  const res = await fetchWithRetry(`${getEnv("OPENFLOWS_MANAGER_URL")}${path}`, { headers: { cookie, accept: "application/json" }, cache: "no-store" });
   if (res.status === 401) throw new UnauthenticatedError();
   if (res.status === 404) throw new NotFoundError();
   if (!res.ok) throw new Error(`Manager ${path} failed with ${res.status}`);
