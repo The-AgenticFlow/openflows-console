@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.106.1",
-    "@tanstack/react-table": "^9.2.4",
+    "@tanstack/react-table": "^9.3.8",
     "@tanstack/react-virtual": "^3.14.26",
     "next": "16.4.5",
     "react": "19.3.0",
